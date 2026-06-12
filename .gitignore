@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Environment Variables
+.env
+.env.*
+
+koder-ai-code-reviewer.2026-06-11.private-key.pem
+
+# Logs
+*.log
+logs/
+
+# Build files
+build/
+dist/
+*.egg-info/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDEs
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# AI / ML
+models/
+checkpoints/
+*.pt
+*.pth
+*.h5
+*.keras
+*.onnx
+
+# Database
+*.db
+*.sqlite3
+
+# Temporary files
+temp/
+tmp/
+.cache/
+
+# Node (if you have a frontend later)
+node_modules/
