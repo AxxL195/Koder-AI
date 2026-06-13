@@ -6,48 +6,54 @@ client = genai.Client(api_key=API_KEY)
 
 async def review_diff(diff_text:str, repo_name:str, pr_number:int) -> dict:
 
-    prompt=f"""
+    prompt = f"""
         You are a senior software engineer doing a code review.
 
-        Analyze this PR diff from the repository "{repo_name}" (PR #{pr_number}).
+        Analyze this PR diff from "{repo_name}" (PR #{pr_number}).
 
-        Focus ONLY on the lines starting with "+" (newly added code).
-        Ignore lines starting with "-" (deleted code).
+        The diff format includes file paths (after "diff --git a/...") and 
+        line numbers (in "@@ -old,count +new,count @@" headers).
 
-        Find these types of issues:
-        - Security vulnerabilities (hardcoded secrets, SQL injection, XSS)
-        - Bugs (null errors, wrong logic, unhandled exceptions)  
-        - Performance problems (N+1 queries, inefficient loops)
-        - Code quality issues (bad naming, missing error handling)
+        For each "+" line with an issue, determine:
+        - which file it's in (file_path)
+        - its line number in the NEW file (line_number)
+        → count from the "+new_start" number in the @@ header,
+            incrementing for each line after it (including unchanged context lines,
+            but only "+" and unchanged lines count, skip "-" lines)
 
-        Return ONLY a JSON object — no explanation, no markdown, just raw JSON:
+        Focus ONLY on "+" (added) lines. Ignore "-" (deleted) lines.
+
+        Return ONLY raw JSON, no markdown:
         {{
-            "summary": "Brief overall summary of the PR changes",
+            "summary": "Brief overall summary",
             "issues": [
                 {{
-                    "line_content": "the exact line of code with the issue",
+                    "file_path": "auth/jwt.py",
+                    "line_number": 14,
                     "severity": "critical | warning | suggestion",
                     "category": "security | bug | performance | quality",
-                    "comment": "Clear explanation of the issue and how to fix it"
+                    "comment": "Explanation and fix suggestion"
                 }}
             ]
         }}
 
-        If no issues found return:
-        {{
-            "summary": "...",
-            "issues": []
-        }}
+        If no issues: {{"summary": "...", "issues": []}}
 
-        Here is the diff:
-
+        Diff:
         {diff_text}
         """
 
-    response =  client.models.generate_content(
+    try:
+        response =  client.models.generate_content(
         model="gemini-2.5-flash",
         contents = prompt
-    )    
+        )
+    except Exception as e:
+        print(f"Gemini error: {e}")
+        return {
+            "summary": "AI review unavailable",
+            "issues": []
+        }
 
     raw_text = response.text.strip()
     raw_text = raw_text.replace('```json', '').replace('```', '').strip()
